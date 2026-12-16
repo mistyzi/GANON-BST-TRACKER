@@ -246,7 +246,7 @@ public class BSTree implements BSTreeADT, Serializable
         return current;
     }
 
-    // ===== Person 2: removeMin, removeMax and the iterators =====
+    // ===== Simon: removeMin, removeMax and the iterators =====
     // Remember: removeMin/removeMax must decrease size (size--).
 
     /**
@@ -256,7 +256,7 @@ public class BSTree implements BSTreeADT, Serializable
      */
     @Override
     public BSTreeNode removeMin() {
-        // TODO Person 2
+        // TODO Simon
         return null;
     }
 
@@ -267,7 +267,7 @@ public class BSTree implements BSTreeADT, Serializable
      */
     @Override
     public BSTreeNode removeMax() {
-        // TODO Person 2
+        // TODO Simon
         return null;
     }
 
@@ -279,7 +279,7 @@ public class BSTree implements BSTreeADT, Serializable
      */
     @Override
     public Iterator inorderIterator() {
-        // TODO Person 2
+        // TODO Simon
         return null;
     }
 
@@ -291,7 +291,7 @@ public class BSTree implements BSTreeADT, Serializable
      */
     @Override
     public Iterator preorderIterator() {
-        // TODO Person 2
+        // TODO Simon
         return null;
     }
 
@@ -303,7 +303,7 @@ public class BSTree implements BSTreeADT, Serializable
      */
     @Override
     public Iterator postorderIterator() {
-        // TODO Person 2
+        // TODO Simon
         return null;
     }
 }
