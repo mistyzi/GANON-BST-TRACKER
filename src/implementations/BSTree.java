@@ -256,8 +256,29 @@ public class BSTree implements BSTreeADT, Serializable
      */
     @Override
     public BSTreeNode removeMin() {
-        // TODO Simon
-        return null;
+        if (root == null) {
+            return null;
+        }
+
+        BSTreeNode parent = null;
+        BSTreeNode current = root;
+
+        while (current.hasLeftChild()) {
+            parent = current;
+            current = current.getLeft();
+        }
+
+        if (parent == null) {
+            root = current.getRight();
+        }
+        else {
+            parent.setLeft(current.getRight());
+        }
+
+        current.setRight(null);
+        size--;
+
+        return current;
     }
 
     /**
@@ -267,8 +288,30 @@ public class BSTree implements BSTreeADT, Serializable
      */
     @Override
     public BSTreeNode removeMax() {
-        // TODO Simon
-        return null;
+        // just copy pasted removeMin and switched from checking left node to checking the right. (min vs max obv)
+        if (root == null) {
+            return null;
+        }
+
+        BSTreeNode parent = null;
+        BSTreeNode current = root;
+
+        while (current.hasRightChild()) {
+            parent = current;
+            current = current.getRight();
+        }
+
+        if (parent == null) {
+            root = current.getLeft();
+        }
+        else {
+            parent.setRight(current.getLeft());
+        }
+
+        current.setLeft(null);
+        size--;
+
+        return current;
     }
 
     /**
@@ -279,8 +322,23 @@ public class BSTree implements BSTreeADT, Serializable
      */
     @Override
     public Iterator inorderIterator() {
-        // TODO Simon
-        return null;
+        // left, root, right. 
+        ArrayList<String> els = new ArrayList<>(size);
+        Stack<BSTreeNode> stack = new Stack<>();
+        BSTreeNode current = root;
+
+        while (current != null || !stack.isEmpty()) {
+            // go left far as possible
+            while (current != null) {
+                stack.push(current);
+                current = current.getLeft();
+            }
+
+            current = stack.pop();
+            elements.add(current.getElement());
+            current = current.getRight();
+        }
+        return new SnapshotIterator(els);
     }
 
     /**
@@ -291,8 +349,27 @@ public class BSTree implements BSTreeADT, Serializable
      */
     @Override
     public Iterator preorderIterator() {
-        // TODO Simon
-        return null;
+        // root, left, right. So I used a stack for the LIFO structure, push the right child first, then the left.
+        ArrayList<String> els = new ArrayList<>(size);
+        Stack<BSTreeNode> stack = new Stack<>();
+
+        if (root != null) {
+            stack.push(root);
+        }
+
+        while (!stack.isEmpty()) {
+            BSTreeNode current = stack.pop();
+            els.add(current.getElement());
+
+            if (current.hasRightChild()) {
+                stack.push(current.getRight());
+            }
+
+            if (current.hasLeftChild()) {
+                stack.push(current.getLeft());
+            }
+        }
+        return new SnapshotIterator(els);
     }
 
     /**
@@ -303,7 +380,54 @@ public class BSTree implements BSTreeADT, Serializable
      */
     @Override
     public Iterator postorderIterator() {
-        // TODO Simon
-        return null;
+        // root, right, left. then I can just reverse. 
+        Stack<BSTreeNode> stack = new Stack<>();
+        Stack<String> reversed = new Stack<>();
+
+        if (root != null) {
+            stack.push(root);
+        }
+
+        while (!stack.isEmpty()) {
+            BSTreeNode current = stack.pop();
+            reversed.push(current.getElement());
+            if (current.hasLeftChild()) {
+                stack.push(current.getLeft());
+            }
+            if (current.hasRightChild()) {
+                stack.push(current.getRight());
+            }
+        }
+
+        ArrayList<String> els = new ArrayList<>(size);
+        while (!reversed.isEmpty()) {
+            els.add(reversed.pop());
+        }
+        return new SnapshotIterator(els);
+    }
+
+    private static class SnapshotIterator implements Iterator {
+        private final ArrayList<String> elements;
+
+        private int position;
+
+        private SnapshotIterator(ArrayList<String> source) {
+            elements = new ArrayList<>(source);
+            position = 0;
+        }
+
+        @Override
+        public boolean hasNext() {
+            return position < elements.size();
+        }
+
+        @Override
+        public String next() throws NoSuchElementException {
+            if (!hasNext()) {
+                throw new NoSuchElementException("No more elements in the iterator");
+            }
+
+            return elements.get(position++);
+        }
     }
 }
