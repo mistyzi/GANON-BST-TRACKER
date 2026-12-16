@@ -381,4 +381,29 @@ public class BSTree implements BSTreeADT, Serializable
         // TODO Simon
         return null;
     }
+
+    private static class SnapshotIterator implements Iterator {
+        private final ArrayList<String> elements;
+
+        private int position;
+
+        private SnapshotIterator(ArrayList<String> source) {
+            elements = new ArrayList<>(source);
+            position = 0;
+        }
+
+        @Override
+        public boolean hasNext() {
+            return position < elements.size();
+        }
+
+        @Override
+        public String next() throws NoSuchElementException {
+            if (!hasNext()) {
+                throw new NoSuchElementException("No more elements in the iterator");
+            }
+
+            return elements.get(position++);
+        }
+    }
 }
