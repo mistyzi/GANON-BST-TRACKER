@@ -348,8 +348,26 @@ public class BSTree implements BSTreeADT, Serializable
      */
     @Override
     public Iterator preorderIterator() {
-        // TODO Simon
-        return null;
+        ArrayList<String> els = new ArrayList<>(size);
+        Stack<BSTreeNode> stack = new Stack<>();
+
+        if (root != null) {
+            stack.push(root);
+        }
+
+        while (!stack.isEmpty()) {
+            BSTreeNode current = stack.pop();
+            els.add(current.getElement());
+
+            if (current.hasRightChild()) {
+                stack.push(current.getRight());
+            }
+
+            if (current.hasLeftChild()) {
+                stack.push(current.getLeft());
+            }
+        }
+        return new SnapshotIterator(els);
     }
 
     /**
