@@ -288,8 +288,30 @@ public class BSTree implements BSTreeADT, Serializable
      */
     @Override
     public BSTreeNode removeMax() {
-        // TODO Simon
-        return null;
+        // just copy pasted removeMin and switched from checking left node to checking the right. (min vs max obv)
+        if (root == null) {
+            return null;
+        }
+
+        BSTreeNode parent = null;
+        BSTreeNode current = root;
+
+        while (current.hasRightChild()) {
+            parent = current;
+            current = current.getRight();
+        }
+
+        if (parent == null) {
+            root = current.getLeft();
+        }
+        else {
+            parent.setRight(current.getLeft());
+        }
+
+        current.setLeft(null);
+        size--;
+
+        return current;
     }
 
     /**
