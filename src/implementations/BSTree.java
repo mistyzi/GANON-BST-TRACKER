@@ -322,6 +322,7 @@ public class BSTree implements BSTreeADT, Serializable
      */
     @Override
     public Iterator inorderIterator() {
+        // left, root, right. 
         ArrayList<String> els = new ArrayList<>(size);
         Stack<BSTreeNode> stack = new Stack<>();
         BSTreeNode current = root;
@@ -348,6 +349,7 @@ public class BSTree implements BSTreeADT, Serializable
      */
     @Override
     public Iterator preorderIterator() {
+        // root, left, right. So I used a stack for the LIFO structure, push the right child first, then the left.
         ArrayList<String> els = new ArrayList<>(size);
         Stack<BSTreeNode> stack = new Stack<>();
 
@@ -378,8 +380,30 @@ public class BSTree implements BSTreeADT, Serializable
      */
     @Override
     public Iterator postorderIterator() {
-        // TODO Simon
-        return null;
+        // root, right, left. then I can just reverse. 
+        Stack<BSTreeNode> stack = new Stack<>();
+        Stack<String> reversed = new Stack<>();
+
+        if (root != null) {
+            stack.push(root);
+        }
+
+        while (!stack.isEmpty()) {
+            BSTreeNode current = stack.pop();
+            reversed.push(current.getElement());
+            if (current.hasLeftChild()) {
+                stack.push(current.getLeft());
+            }
+            if (current.hasRightChild()) {
+                stack.push(current.getRight());
+            }
+        }
+
+        ArrayList<String> els = new ArrayList<>(size);
+        while (!reversed.isEmpty()) {
+            els.add(reversed.pop());
+        }
+        return new SnapshotIterator(els);
     }
 
     private static class SnapshotIterator implements Iterator {
