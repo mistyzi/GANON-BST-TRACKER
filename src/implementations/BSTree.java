@@ -256,8 +256,29 @@ public class BSTree implements BSTreeADT, Serializable
      */
     @Override
     public BSTreeNode removeMin() {
-        // TODO Simon
-        return null;
+        if (root == null) {
+            return null;
+        }
+
+        BSTreeNode parent = null;
+        BSTreeNode current = root;
+
+        while (current.hasLeftChild()) {
+            parent = current;
+            current = current.getLeft();
+        }
+
+        if (parent == null) {
+            root = current.getRight();
+        }
+        else {
+            parent.setLeft(current.getRight());
+        }
+
+        current.setRight(null);
+        size--;
+
+        return current;
     }
 
     /**
