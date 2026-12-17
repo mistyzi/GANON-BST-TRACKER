@@ -29,9 +29,9 @@ public class TrackerData implements Serializable {
     /** Version identifier used for serialization compatibility. */
     private static final long serialVersionUID = 1L;
 
-    /** Matches an error code strictly as the first token on a line. */
+    /** Matches a leading error code with letters, a hyphen, and four digits. */
     private static final Pattern ERROR_CODE_PATTERN =
-            Pattern.compile("^\\s*([A-Z]{3}-\\d{4})(?![A-Za-z0-9-])");
+            Pattern.compile("^\\s*([A-Za-z]+-\\d{4})(?![A-Za-z0-9-])");
 
     /** Stores unique error codes in a Binary Search Tree. */
     private BSTree tree;

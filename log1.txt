@@ -1,5 +1,0 @@
-System started
-Error ABC-1234 detected
-Error XYZ-5678 detected
-Error ABC-1234 occurred again
-System stopped

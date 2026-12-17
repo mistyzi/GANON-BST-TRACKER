@@ -56,6 +56,13 @@ public class ReportGenerator
 
         return report.toString();
     }
+    
+    /**
+     * Creates a new {@link ReportGenerator} instance.
+     */
+    public ReportGenerator()
+    {
+    }
 
     /**
      * Selects the BST traversal iterator required by the given report mode.

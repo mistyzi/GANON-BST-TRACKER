@@ -1,3 +1,0 @@
-Error XYZ-5678 occurred
-Error DEF-9012 detected
-Error ABC-1234 occurred

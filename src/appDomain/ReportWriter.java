@@ -39,4 +39,11 @@ public class ReportWriter
             writer.write(content);
         }
     }
+    
+    /**
+     * Creates a new {@link ReportWriter} instance.
+     */
+    public ReportWriter()
+    {
+    }
 }
