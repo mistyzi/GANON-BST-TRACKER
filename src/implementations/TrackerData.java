@@ -1,9 +1,12 @@
 package implementations;
 
-import java.io.Serializable;
 import java.io.BufferedReader;
-import java.io.FileReader;
+import java.io.File;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.io.Serializable;
 import java.util.HashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -11,26 +14,24 @@ import java.util.regex.Pattern;
 /**
  * Processes log files and organizes error information.
  * <p>
- * This class reads log files line by line and searches for error
- * codes matching the required format. Each unique error code is
- * inserted into a Binary Search Tree (BST).
+ * This class reads log files line by line and extracts error codes from the
+ * start of each line. Each unique error code is inserted into a Binary Search
+ * Tree (BST), while filenames, line numbers, and frequencies are stored in a
+ * {@link HashMap} keyed by error code.
  * </p>
- *
  * <p>
- * A HashMap is used alongside the BST to store additional
- * information about each error, including filenames, line numbers,
- * and the total number of occurrences.
- * </p>
- *
- * <p>
- * This class implements Serializable so the BST and its associated
- * error records can be saved and restored between executions.
+ * Implements {@link Serializable} so both the BST and metadata map can be
+ * persisted to and restored from {@code repository.ser}.
  * </p>
  */
 public class TrackerData implements Serializable {
 
     /** Version identifier used for serialization compatibility. */
     private static final long serialVersionUID = 1L;
+
+    /** Matches an error code strictly as the first token on a line. */
+    private static final Pattern ERROR_CODE_PATTERN =
+            Pattern.compile("^\\s*([A-Z]{3}-\\d{4})(?![A-Za-z0-9-])");
 
     /** Stores unique error codes in a Binary Search Tree. */
     private BSTree tree;
@@ -40,8 +41,6 @@ public class TrackerData implements Serializable {
 
     /**
      * Creates a new tracker with an empty BST and HashMap.
-     * These structures are used to organize and store
-     * error information collected from log files.
      */
     public TrackerData() {
         tree = new BSTree();
@@ -49,59 +48,40 @@ public class TrackerData implements Serializable {
     }
 
     /**
-     * Reads a log file and processes any error codes found.
-     * <p>
-     * Each line is checked for error codes matching the
-     * XXX-1234 format. New error codes are inserted into
-     * the BST and added to the HashMap.
-     * </p>
-     *
-     * <p>
-     * If an error code already exists, its record is updated
-     * with the current filename and line number instead of
-     * creating a duplicate entry.
-     * </p>
+     * Reads a log file line by line and records each line's leading error code.
+     * New codes are added to both the BST and the records map; existing codes
+     * append the new filename and line number to their existing {@link ErrorRecord}.
      *
      * @param filename the name or path of the log file to process
      * @throws IOException if the file cannot be opened or read
      */
     public void processFile(String filename) throws IOException {
-
-        BufferedReader reader = new BufferedReader(
-                new FileReader(filename));
-
-        Pattern pattern = Pattern.compile("[A-Z]{3}-\\d{4}");
-
-        String line;
+        String displayName = new File(filename).getName();
         int lineNumber = 0;
 
-        try {
+        try (BufferedReader reader = Files.newBufferedReader(
+                Paths.get(filename), StandardCharsets.UTF_8)) {
+            String line;
             while ((line = reader.readLine()) != null) {
                 lineNumber++;
+                Matcher matcher = ERROR_CODE_PATTERN.matcher(line);
 
-                Matcher matcher = pattern.matcher(line);
-
-                while (matcher.find()) {
-                    String errorCode = matcher.group();
+                if (matcher.find()) {
+                    String errorCode = matcher.group(1);
 
                     if (!records.containsKey(errorCode)) {
-                        ErrorRecord record = new ErrorRecord(errorCode);
-                        records.put(errorCode, record);
+                        records.put(errorCode, new ErrorRecord(errorCode));
                         tree.add(errorCode);
                     }
 
-                    records.get(errorCode)
-                           .addOccurrence(filename, lineNumber);
+                    records.get(errorCode).addOccurrence(displayName, lineNumber);
                 }
             }
-        } finally {
-            reader.close();
         }
     }
 
     /**
-     * Returns the BST containing all unique error codes
-     * collected from the processed log files.
+     * Returns the BST containing all unique error codes collected so far.
      *
      * @return the binary search tree containing error codes
      */
@@ -110,11 +90,9 @@ public class TrackerData implements Serializable {
     }
 
     /**
-     * Returns the HashMap containing the error records.
-     * Each error code is associated with an ErrorRecord
-     * containing its filenames, line numbers, and frequency.
+     * Returns the map linking each error code to its {@link ErrorRecord}.
      *
-     * @return the HashMap of error codes and their records
+     * @return the HashMap of error codes and their metadata records
      */
     public HashMap<String, ErrorRecord> getRecords() {
         return records;
