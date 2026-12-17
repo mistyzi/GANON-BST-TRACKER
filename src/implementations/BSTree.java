@@ -335,7 +335,7 @@ public class BSTree implements BSTreeADT, Serializable
             }
 
             current = stack.pop();
-            elements.add(current.getElement());
+            els.add(current.getElement());
             current = current.getRight();
         }
         return new SnapshotIterator(els);
