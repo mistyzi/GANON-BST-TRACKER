@@ -1,59 +1,39 @@
 package unitTests;
 
+import static org.junit.Assert.*;
+
 import java.io.IOException;
 
-import implementations.TrackerData;
+import org.junit.Test;
+
 import implementations.ErrorRecord;
+import implementations.TrackerData;
 
 /**
- * Tests the file processing and error tracking functionality
- * of the TrackerData class.
- * <p>
- * This test processes two sample log files and displays
- * the error codes, filenames, line numbers, and frequencies
- * stored in the tracker.
- * </p>
- *
- * <p>
- * It also displays the BST size to help verify that
- * duplicate error codes are not inserted as separate nodes.
- * </p>
+ * JUnit 4 tests verifying {@link TrackerData} file processing across the
+ * sample {@code res/log1.txt} and {@code res/log2.txt} log files.
  */
 public class TrackerTest {
 
     /**
-     * Runs the tracker test using two sample log files.
-     * <p>
-     * The program processes log1.txt and log2.txt, then
-     * displays the stored error information and BST size.
-     * Any file reading errors are caught and displayed.
-     * </p>
+     * Processes {@code res/log1.txt} and {@code res/log2.txt} and confirms
+     * unique BST storage, normalized filenames, and accumulated frequencies.
      *
-     * @param args command-line arguments, not used in this test
+     * @throws IOException if either sample log file cannot be read
      */
-    public static void main(String[] args) {
-
+    @Test
+    public void testProcessSampleLogs_accumulatesWithoutDuplicateNodes() throws IOException {
         TrackerData tracker = new TrackerData();
+        tracker.processFile("res/log1.txt");
+        tracker.processFile("res/log2.txt");
 
-        try {
-            tracker.processFile("log1.txt");
-            tracker.processFile("log2.txt");
+        assertFalse(tracker.getTree().isEmpty());
+        assertEquals(tracker.getTree().size(), tracker.getRecords().size());
 
-            for (String code : tracker.getRecords().keySet()) {
-
-                ErrorRecord record = tracker.getRecords().get(code);
-
-                System.out.println("Error: " + record.getErrorCode());
-                System.out.println("Files: " + record.getFilenames());
-                System.out.println("Lines: " + record.getLineNumbers());
-                System.out.println("Frequency: " + record.getFrequency());
-                System.out.println();
-            }
-
-            System.out.println("BST Size: " + tracker.getTree().size());
-
-        } catch (IOException e) {
-            System.out.println("Error reading file: " + e.getMessage());
-        }
+        ErrorRecord qtr = tracker.getRecords().get("QTR-4821");
+        assertNotNull(qtr);
+        assertTrue(qtr.getFilenames().contains("log1.txt"));
+        assertTrue(qtr.getFilenames().contains("log2.txt"));
+        assertEquals(9, qtr.getFrequency());
     }
 }
